@@ -159,7 +159,7 @@ class Api {
 
   /// [mes] con formato AAAA-MM; sin él, el mes actual.
   Future<({String mes, List<Programacion> items})> programaciones({String? mes}) async {
-    final j = await _enviar('GET', 'programaciones', query: {if (mes != null) 'mes': mes});
+    final j = await _enviar('GET', 'programaciones', query: {'mes': ?mes});
     return (
       mes: j['mes'] as String,
       items: (j['data'] as List).map((p) => Programacion.desdeJson(Map<String, dynamic>.from(p as Map))).toList(),

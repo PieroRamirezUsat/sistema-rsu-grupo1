@@ -45,10 +45,12 @@ class _DetalleProgramacionScreenState extends State<DetalleProgramacionScreen> {
   Future<void> _cargar({bool silencioso = false}) async {
     try {
       final p = await Api.instancia.programacion(widget.programacionId);
-      if (mounted) setState(() {
-        _p = p;
-        _error = null;
-      });
+      if (mounted) {
+        setState(() {
+          _p = p;
+          _error = null;
+        });
+      }
     } on ApiError catch (e) {
       if (mounted && !silencioso) setState(() => _error = e.mensaje);
     }

@@ -43,10 +43,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
   Future<void> _elegirZona() async {
     final z = await Navigator.of(context).push<Zona>(MaterialPageRoute(builder: (_) => ZonaScreen(zonaActualId: _zona?.id)));
-    if (z != null) setState(() {
-      _zona = z;
-      _zonaFaltante = false;
-    });
+    if (z != null) {
+      setState(() {
+        _zona = z;
+        _zonaFaltante = false;
+      });
+    }
   }
 
   Future<void> _registrar() async {
