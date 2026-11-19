@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/formato.dart';
@@ -17,13 +19,40 @@ class ProgramacionesScreen extends StatefulWidget {
   State<ProgramacionesScreen> createState() => _ProgramacionesScreenState();
 }
 
-class _ProgramacionesScreenState extends State<ProgramacionesScreen> {
+class _ProgramacionesScreenState extends State<ProgramacionesScreen> with WidgetsBindingObserver {
   late Future<List<Programacion>> _carga;
+  Timer? _autoRecarga;
 
   @override
   void initState() {
     super.initState();
     _carga = Api.instancia.programaciones();
+    WidgetsBinding.instance.addObserver(this);
+    // Se actualiza sola cada 30 s, por si el administrador asigna o cambia programaciones.
+    _autoRecarga = Timer.periodic(const Duration(seconds: 30), (_) => _recargarEnSilencio());
+  }
+
+  @override
+  void dispose() {
+    _autoRecarga?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Al volver a la app (desde otra app o con la pantalla desbloqueada) se actualiza la lista.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) _recargarEnSilencio();
+  }
+
+  /// Recarga sin mostrar el indicador de carga: la lista cambia solo cuando llegan los datos nuevos.
+  Future<void> _recargarEnSilencio() async {
+    try {
+      final lista = await Api.instancia.programaciones();
+      if (mounted) setState(() => _carga = Future.value(lista));
+    } catch (_) {
+      // Sin conexión: se mantiene lo que ya se ve y se intenta en el siguiente ciclo.
+    }
   }
 
   Future<void> _recargar() async {
@@ -60,7 +89,8 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> {
         child: FutureBuilder<List<Programacion>>(
           future: _carga,
           builder: (context, s) {
-            if (s.connectionState != ConnectionState.done) return const Cargando();
+            // Mientras recarga se sigue mostrando lo anterior; el indicador solo sale en la primera carga.
+            if (s.connectionState != ConnectionState.done && !s.hasData) return const Cargando();
             if (s.hasError) {
               return Aviso(icono: Icons.cloud_off, mensaje: '${s.error}', boton: 'Reintentar', alPresionar: _recargar, color: Colores.rojo);
             }
