@@ -7,7 +7,7 @@ on:
       api_url:
         description: "Origen API HTTPS autorizado (o http://10.0.2.2:8000 para emulador)"
         required: true
-        default: "http://10.0.2.2:8000"
+        default: "https://glowing-spoon-qw4j6rv75vx24jq9-8080.app.github.dev"
         type: string
 permissions:
   contents: read
