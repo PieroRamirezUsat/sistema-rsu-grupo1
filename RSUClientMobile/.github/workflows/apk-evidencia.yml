@@ -1,0 +1,54 @@
+name: RSU Ciudadano - APK de evidencia
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Origen API HTTPS autorizado (o http://10.0.2.2:8000 para emulador)"
+        required: true
+        default: "http://10.0.2.2:8000"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: rsu-ciudadano-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      API_URL: ${{ inputs.api_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Verificar origen y herramientas
+        run: |
+          python3 -c 'import os,urllib.parse as u; p=u.urlsplit(os.environ["API_URL"]); assert p.hostname and not p.username and not p.password and not p.query and not p.fragment and p.path in ("","/") and (p.scheme=="https" or (p.scheme=="http" and p.hostname=="10.0.2.2")), "Usar un origen HTTPS o el emulador local"'
+          flutter --version
+          flutter doctor -v
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test --reporter expanded
+      - name: Compilar APK de laboratorio
+        run: flutter build apk --release --dart-define="API_URL=${API_URL%/}" --build-number="${GITHUB_RUN_NUMBER}"
+      - name: Preparar evidencia
+        run: |
+          mkdir -p evidencia
+          cp build/app/outputs/flutter-apk/app-release.apk evidencia/RSU-Ciudadano.apk
+          cd evidencia
+          sha256sum RSU-Ciudadano.apk > SHA256SUMS.txt
+          printf 'repository=%s\ncommit=%s\nrun=%s\napi=%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$API_URL" > BUILD.txt
+          flutter --version >> BUILD.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RSU-Ciudadano-${{ github.run_id }}
+          path: evidencia/
+          retention-days: 7
+          if-no-files-found: error
