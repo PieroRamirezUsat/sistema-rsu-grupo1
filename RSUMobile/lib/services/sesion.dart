@@ -9,8 +9,8 @@ class Sesion {
   Sesion._();
   static final Sesion instancia = Sesion._();
 
-  /// Se puede fijar al compilar: flutter run --dart-define=API_URL=http://192.168.1.50:8000
-  static const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'http://192.168.1.50:8000');
+  /// Se puede fijar al compilar con --dart-define=API_URL=<origen HTTPS>.
+  static const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'https://glowing-spoon-qw4j6rv75vx24jq9-8080.app.github.dev');
 
   late SharedPreferences _prefs;
   String? token;
