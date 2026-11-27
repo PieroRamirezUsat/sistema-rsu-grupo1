@@ -3,11 +3,11 @@
 Sistema de Gestión de Residuos Sólidos Urbanos de la Municipalidad Distrital de José Leonardo Ortiz.
 Esta guía permite instalar los tres proyectos y probarlos juntos con los usuarios de ejemplo.
 
-| Proyecto | Qué es | Tecnología | Repositorio (rama `exam/integracion`) |
-|---|---|---|---|
-| `rsu-proyecto` | Panel web y API de las dos aplicaciones | Laravel 12, PHP, MySQL | https://github.com/davistedubustamante/rsu-proyecto |
-| `RSUMobile` | Aplicación del conductor | Flutter (Android) | https://github.com/adriannportok/RSUMobile |
-| `RSUClientMobile` | Aplicación del ciudadano | Flutter (Android) | https://github.com/adriannportok/RSUClientMobile |
+| Carpeta | Qué es | Tecnología |
+|---|---|---|
+| `rsu-proyecto` | Panel web y API de las dos aplicaciones | Laravel 12, PHP, MySQL |
+| `RSUMobile` | Aplicación del conductor | Flutter (Android) |
+| `RSUClientMobile` | Aplicación del ciudadano | Flutter (Android) |
 
 ## Contenido
 
@@ -30,13 +30,14 @@ Esta guía permite instalar los tres proyectos y probarlos juntos con los usuari
 
 ## 2. Descargar los proyectos
 
-Se necesita [Git](https://git-scm.com/downloads). Los tres proyectos se descargan en la rama `exam/integracion`:
+Se necesita [Git](https://git-scm.com/downloads). Los tres proyectos están en un solo repositorio:
 
 ```bash
-git clone -b exam/integracion https://github.com/davistedubustamante/rsu-proyecto.git
-git clone -b exam/integracion https://github.com/adriannportok/RSUMobile.git
-git clone -b exam/integracion https://github.com/adriannportok/RSUClientMobile.git
+git clone https://github.com/PieroRamirezUsat/sistema-rsu-grupo1.git
+cd sistema-rsu-grupo1
 ```
+
+Los comandos de esta guía parten de esa carpeta.
 
 ## 3. Desplegar la web
 
@@ -50,7 +51,7 @@ git clone -b exam/integracion https://github.com/adriannportok/RSUClientMobile.g
 
 **Requisitos:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (o Docker Engine en Linux) con Docker Compose 2.23.1 o superior, conexión a internet y los puertos 8080 y 8081 libres.
 
-Todos los comandos se ejecutan dentro de la carpeta `rsu-proyecto`.
+Todos los comandos de la web se ejecutan dentro de la carpeta `rsu-proyecto` (`cd rsu-proyecto`).
 
 1. Crear el archivo `.env` con claves aleatorias.
 
@@ -107,7 +108,7 @@ docker compose down            # detener, conservando los datos
 - [Composer 2](https://getcomposer.org/download/).
 - MySQL 8 o MariaDB 10.4 o superior (el de XAMPP sirve).
 
-**Pasos**, dentro de la carpeta `rsu-proyecto`:
+**Pasos**, dentro de la carpeta `rsu-proyecto` (`cd rsu-proyecto`):
 
 1. Encender **MySQL** desde el panel de XAMPP.
 
@@ -152,10 +153,11 @@ El panel funciona sin Node.js. Solo si se van a usar las pantallas propias de Je
 
 ### Opción C: GitHub Codespaces
 
-1. En la página del repositorio `rsu-proyecto`, elegir la rama `exam/integracion`, luego **Code → Codespaces → Create codespace**.
+1. En la página de este repositorio, **Code → Codespaces → Create codespace on main**.
 2. En la terminal del Codespace:
 
    ```bash
+   cd rsu-proyecto
    sh docker/crear-env.sh
    docker compose up -d --build
    docker compose ps
@@ -219,6 +221,8 @@ En el panel, **Gestión de personal → Marcación DNI**. Todo el personal de ej
 ## 5. Preparar los datos para probar las aplicaciones
 
 La aplicación del conductor solo permite **iniciar un recorrido** si existe una programación del turno que está en curso y todo su personal marcó asistencia. El siguiente comando deja eso listo para `carlos.guerrero@conductor.test`.
+
+Los comandos se ejecutan dentro de la carpeta `rsu-proyecto`.
 
 Con XAMPP:
 
@@ -317,13 +321,14 @@ El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`. Se copia al
 
 ### 6.5 Alternativa: compilar el APK con GitHub Actions
 
-Sirve para obtener el APK sin instalar Flutter. En cada repositorio móvil:
+Sirve para obtener el APK sin instalar Flutter.
 
-1. Pestaña **Actions** → flujo **APK de evidencia** → **Run workflow**.
-2. En `api_url`, escribir la dirección HTTPS de la web (por ejemplo, la de Codespaces) o `http://10.0.2.2:8000` para el emulador.
-3. Al terminar, descargar el archivo adjunto de la ejecución (se conserva 7 días).
+1. En el repositorio, pestaña **Actions**.
+2. Elegir **APK app del conductor** o **APK app del ciudadano** → **Run workflow**.
+3. En `api_url`, escribir la dirección de la web: una dirección `https://` (por ejemplo, la de Codespaces) o `http://10.0.2.2:8000` para el emulador (`http://10.0.2.2:8080` con Docker).
+4. Al terminar, descargar el archivo adjunto de la ejecución (se conserva 30 días).
 
-Se requiere permiso de escritura en el repositorio (o hacer un *fork* y activar Actions). El botón **Run workflow** aparece cuando el archivo del flujo está en la rama principal del repositorio.
+Para ejecutar el flujo se necesita permiso de escritura en el repositorio; cualquier otra persona puede hacer un *fork* y activarlo en su copia. En cualquier APK, la dirección se puede cambiar después con el engranaje de la pantalla de ingreso.
 
 ## 7. Prueba completa de los tres proyectos
 
@@ -348,6 +353,9 @@ Se requiere permiso de escritura en el repositorio (o hacer un *fork* y activar 
 | Docker: el puerto 8080 está ocupado | Cambiar `WEB_PORT` y `APP_URL` en el `.env` y repetir `docker compose up -d` |
 | Docker: no se puede ingresar | La contraseña del administrador se crea solo la primera vez: usar `admin:cambiar-clave` (sección 4) |
 | Docker: faltan los usuarios por perfil (había una instalación anterior) | `docker compose exec -u www-data app php artisan db:seed --class=UsuarioOperadorDemoSeeder --force` |
+| El mapa de la aplicación se ve gris | Mover el mapa con el dedo. Si sigue gris, revisar la conexión a internet |
+| En el emulador no cargan los mapas y la PC tiene un antivirus que analiza HTTPS (por ejemplo, Avast) | El emulador rechaza ese certificado: probar en un teléfono físico o pausar el análisis HTTPS durante la prueba y volver a activarlo |
+| La app del conductor dice que no puede leer el GPS | Activar la ubicación del dispositivo y, en el emulador, aceptar el aviso **Location Accuracy** |
 | «Iniciar recorrido» deshabilitado | Falta la programación o la asistencia del turno en curso: repetir la sección 5 |
 | El ciudadano no ve el recorrido | Debe elegir la misma zona de la programación (**Perfil → cambiar de zona**) |
 | `could not find driver` | Activar `extension=pdo_mysql` en `php.ini` |

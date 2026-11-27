@@ -6,7 +6,7 @@
 #   db          mysql:8.0           Base de datos con volumen persistente.
 #   phpmyadmin  phpmyadmin:5        Administración visual de la base de datos.
 #
-# Uso:   1) Cree su .env a partir de .env.docker.example   2) docker compose up -d --build   (ver GUIA_DESPLIEGUE.md)
+# Uso:   1) Cree su .env a partir de .env.docker.example   2) docker compose up -d --build   (ver ../GUIA_DESPLIEGUE.md)
 # Requiere Docker Compose 2.23.1 o superior (la configuración de nginx va dentro de este archivo).
 # ============================================================================
 

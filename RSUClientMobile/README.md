@@ -1,7 +1,9 @@
 # RSU Ciudadano — Avance 07
 
+> Instalación y despliegue: [guía del repositorio](../GUIA_DESPLIEGUE.md).
+
 App móvil (Flutter, Android) para los **ciudadanos** del Sistema de Gestión de Residuos Sólidos. Consume la API
-`/api/ciudadano/...` del sistema principal (**rsu-proyecto**, rama `avance-07-api`).
+`/api/ciudadano/...` del sistema principal ([**rsu-proyecto**](../rsu-proyecto)).
 
 ## Qué hace
 
@@ -30,7 +32,7 @@ App móvil (Flutter, Android) para los **ciudadanos** del Sistema de Gestión de
 
 ## Cómo ejecutarla
 
-1. En **rsu-proyecto** (rama `avance-07-api`): `php artisan migrate` y levantar el servidor
+1. En **rsu-proyecto**: `php artisan migrate` y levantar el servidor
    (`php -S 0.0.0.0:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php` o el que ya usa).
 2. En esta carpeta: `flutter pub get`.
 3. Ejecutar indicando la dirección del servidor:

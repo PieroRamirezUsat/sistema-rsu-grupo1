@@ -1,7 +1,9 @@
 # RSU Conductor (Avance 06)
 
+> Instalación y despliegue: [guía del repositorio](../GUIA_DESPLIEGUE.md).
+
 Aplicación móvil en Flutter para los conductores del Sistema de Gestión de Residuos Sólidos.
-Consume la API del sistema web (`rsu-proyecto`, rama `avance-06-api`).
+Consume la API del sistema web ([`rsu-proyecto`](../rsu-proyecto)).
 
 ## Pantallas
 
@@ -20,9 +22,9 @@ Si se pierde la señal, la app guarda las ubicaciones y las envía juntas cuando
 
 ## Requisitos
 
-- Flutter 3.35 o superior (probado con 3.47) y Android Studio (para el SDK de Android).
+- Flutter 3.47.9 (el proyecto exige Dart 3.13.7 o superior) y Android Studio (para el SDK de Android).
 - Un celular Android con **Depuración USB** activada (Ajustes → Acerca del teléfono → tocar 7 veces «Número de compilación» → Opciones de desarrollador → Depuración USB).
-- El sistema web corriendo en tu PC con la rama `avance-06-api` y las migraciones aplicadas.
+- El sistema web corriendo en tu PC con las migraciones aplicadas.
 
 ## 1. Levantar el sistema web para el celular
 

@@ -1,0 +1,56 @@
+name: APK app del conductor
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Dirección de la web: https://... o http://10.0.2.2:8000 (emulador)"
+        required: true
+        default: "http://10.0.2.2:8000"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: RSUMobile
+    env:
+      API_URL: ${{ inputs.api_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.9"
+          cache: true
+      - name: Verificar la dirección
+        run: |
+          python3 -c 'import os,urllib.parse as u; p=u.urlsplit(os.environ["API_URL"]); assert p.hostname and not p.username and not p.password and not p.query and not p.fragment and p.path in ("","/") and (p.scheme=="https" or (p.scheme=="http" and p.hostname=="10.0.2.2")), "Usar una dirección https o http://10.0.2.2 (emulador)"'
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test --reporter expanded
+      - name: Compilar el APK
+        run: |
+          case "$API_URL" in
+            https://*) modo=release ;;
+            *) modo=debug ;;
+          esac
+          flutter build apk "--$modo" --dart-define="API_URL=${API_URL%/}" --build-number="$GITHUB_RUN_NUMBER"
+          mkdir -p salida
+          cp "build/app/outputs/flutter-apk/app-$modo.apk" salida/RSU-Conductor.apk
+          printf 'commit=%s\napi=%s\nmodo=%s\n' "$GITHUB_SHA" "${API_URL%/}" "$modo" > salida/BUILD.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RSU-Conductor
+          path: RSUMobile/salida/
+          retention-days: 30
+          if-no-files-found: error

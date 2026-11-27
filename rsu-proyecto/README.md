@@ -1,12 +1,12 @@
 # Sistema de Gestión de Residuos Sólidos Urbanos (RSU)
 
 Panel web y API de la Municipalidad Distrital de José Leonardo Ortiz, hechos con Laravel 12. Trabaja junto con las
-aplicaciones móviles [RSUMobile](https://github.com/adriannportok/RSUMobile) (conductor) y
-[RSUClientMobile](https://github.com/adriannportok/RSUClientMobile) (ciudadano).
+aplicaciones móviles [RSUMobile](../RSUMobile) (conductor) y
+[RSUClientMobile](../RSUClientMobile) (ciudadano).
 
 ## Instalación y despliegue
 
-**[Guía de despliegue](GUIA_DESPLIEGUE.md)**: instalación de la web (Docker, XAMPP o Codespaces) y de las dos
+**[Guía de despliegue](../GUIA_DESPLIEGUE.md)**: instalación de la web (Docker, XAMPP o Codespaces) y de las dos
 aplicaciones, credenciales de prueba y prueba completa.
 
 Pruebas automáticas (opcional): `php artisan test`. Usan SQLite en memoria; las de imágenes necesitan la extensión `gd`.
@@ -92,7 +92,7 @@ Después de `git pull` ejecute `php artisan migrate` (crea `change_reasons` y `p
 - **Recuperar acceso**: `php artisan admin:cambiar-clave correo@dominio` restablece la contraseña desde la consola. La recuperación por correo solo se ofrece si `MAIL_MAILER` no es `log`.
 - **Gestión de usuarios (Avance 05)**: lista con foto, DNI, tipo y estado; alta y edición en ventana con todos los datos; tipo **Administrador** (acceso total, siempre queda uno activo) u **Operador** (solo lo que se le conceda). La pantalla **Permisos** (llave de cada fila) marca qué puede ver, crear, editar o eliminar en cada módulo (76 permisos `recurso.accion`); el menú y todas las rutas del panel respetan esos permisos. Un operador solo puede conceder permisos que él mismo tiene y no puede tocar cuentas de administradores.
     **Perfiles (plantillas) predefinidos**: Administrador, Jefe de operaciones, Planificador de rutas, Encargado de flota, Encargado de personal, Control de asistencia, Solo consulta y Personalizado. Cada uno trae los permisos (y por tanto las vistas del menú) de su puesto; al crear un usuario basta elegir el perfil. La pantalla «Perfiles de usuario» muestra qué ve cada uno y «Permisos» permite cargar una plantilla en las casillas o ajustar a medida. Usuarios de ejemplo en desarrollo: `jefe@`, `planificador@`, `flota@`, `personal@`, `asistencia@`, `consulta@rsu.test` (clave `Perfil12345`).
-- **Pruebas y estilo**: `php artisan test` y `vendor/bin/pint`; el flujo de GitHub Actions (`.github/workflows/pruebas.yml`) ejecuta ambos.
+- **Pruebas y estilo**: `php artisan test` y `vendor/bin/pint`.
 
 ## Docker
 
@@ -107,4 +107,4 @@ El sistema corre en 4 contenedores definidos en `docker-compose.yml`:
 
 La imagen no contiene `.env` ni contraseñas: se reciben por variables de entorno y el archivo `.env` está fuera de Git.
 Las cookies de sesión no son `Secure` por defecto para que el ingreso funcione por http; con HTTPS se define
-`SESSION_SECURE_COOKIE=true`. Los pasos para levantarlo están en la [guía de despliegue](GUIA_DESPLIEGUE.md).
+`SESSION_SECURE_COOKIE=true`. Los pasos para levantarlo están en la [guía de despliegue](../GUIA_DESPLIEGUE.md).
