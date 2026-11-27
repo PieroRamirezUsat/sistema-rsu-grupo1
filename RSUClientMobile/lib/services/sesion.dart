@@ -9,7 +9,7 @@ class Sesion {
   Sesion._();
   static final Sesion instancia = Sesion._();
 
-  /// Se puede fijar al compilar con --dart-define=API_URL=<origen HTTPS>.
+  /// Se puede fijar al compilar con `--dart-define=API_URL=<origen HTTPS>`.
   /// (10.0.2.2 es la PC vista desde el emulador de Android).
   static const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'https://glowing-spoon-qw4j6rv75vx24jq9-8080.app.github.dev');
 
