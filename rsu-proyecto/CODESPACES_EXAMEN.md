@@ -1,5 +1,7 @@
 # RSU — inicio rápido en GitHub Codespaces
 
+> La guía vigente para instalar la web y las dos aplicaciones es [GUIA_DESPLIEGUE.md](GUIA_DESPLIEGUE.md). Este archivo se conserva como registro de la sesión de examen; la dirección de Codespaces que menciona era temporal y las cabeceras HTTPS del proxy ya se corrigieron.
+
 Esta guía corresponde a la rama `exam/integracion` del fork de laboratorio. No modifica el repositorio original.
 
 ## 1. Iniciar los contenedores

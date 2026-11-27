@@ -53,3 +53,4 @@ docker-compose*.yml
 compose*.yml
 .dockerignore
 README.md
+GUIA_DESPLIEGUE.md
