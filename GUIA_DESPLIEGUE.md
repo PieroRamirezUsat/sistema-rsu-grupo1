@@ -29,9 +29,20 @@ Esta guía permite instalar los tres proyectos y probarlos juntos con los usuari
 4. Compilar las dos aplicaciones indicando la dirección de la web.
 5. Hacer la prueba completa.
 
+### Qué hay que instalar en una computadora nueva
+
+No hace falta instalar todo: depende de lo que se quiera hacer.
+
+| Objetivo | Se instala | No se necesita |
+|---|---|---|
+| Levantar la web (opción A) | Docker Desktop | XAMPP, PHP, MySQL, Composer, Node, Git ni Flutter |
+| Probar las aplicaciones en un teléfono | Solo el instalador (APK) de cada una, en un Android 7.0 o superior | Flutter ni Android Studio |
+| Compilar o modificar las aplicaciones | Git, Flutter y Android Studio (sección 6), o GitHub Actions sin instalar nada (6.7) | XAMPP |
+| Revisar cambios antes de publicarlos (sección 8) | Las herramientas de esa sección | Solo lo necesita quien modifica el código |
+
 ## 2. Descargar los proyectos
 
-Se necesita [Git](https://git-scm.com/downloads). Los tres proyectos están en un solo repositorio:
+Los tres proyectos están en un solo repositorio. **Sin Git:** en la página del repositorio, **Code → Download ZIP**, descomprimir y trabajar en la carpeta `sistema-rsu-grupo1-main`. Con [Git](https://git-scm.com/downloads):
 
 ```bash
 git clone https://github.com/PieroRamirezUsat/sistema-rsu-grupo1.git
@@ -52,7 +63,11 @@ Los comandos de esta guía parten de esa carpeta.
 
 **Requisitos:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (o Docker Engine en Linux) con Docker Compose 2.23.1 o superior, conexión a internet y los puertos 8080 y 8081 libres.
 
+En Windows, Docker Desktop necesita la virtualización activada en la computadora y WSL 2. Si pide WSL, abrir PowerShell como administrador, ejecutar `wsl --install` y reiniciar. Antes de continuar, Docker Desktop debe estar abierto y en estado **running**.
+
 Todos los comandos de la web se ejecutan dentro de la carpeta `rsu-proyecto` (`cd rsu-proyecto`).
+
+Si en la computadora **ya había una instalación** del sistema en Docker (por ejemplo, desde otra carpeta), no se crea un `.env` nuevo: se copia el `.env` anterior a `rsu-proyecto` y se continúa en el paso 2. La base de datos guardada conserva sus claves antiguas.
 
 1. Crear el archivo `.env` con claves aleatorias.
 
@@ -358,7 +373,7 @@ En cada carpeta:
 flutter build apk --release --dart-define=API_URL=http://<IP-de-la-PC>:8000
 ```
 
-El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`. Se copia al teléfono y se instala permitiendo la instalación de aplicaciones de origen desconocido, o con `adb install build/app/outputs/flutter-apk/app-release.apk`. Estos APK están firmados con la clave de depuración: sirven para pruebas, no para publicar en Google Play.
+El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`. Se copia al teléfono y se instala permitiendo la instalación de aplicaciones de origen desconocido (si Play Protect avisa, **Más detalles → Instalar de todos modos**), o con `adb install build/app/outputs/flutter-apk/app-release.apk`. Estos APK están firmados con la clave de depuración: sirven para pruebas, no para publicar en Google Play.
 
 ### 6.7 Alternativa: compilar el APK con GitHub Actions
 
@@ -470,7 +485,8 @@ El resultado final es **APROBADO** (nada falló), **INCOMPLETO** (alguna comprob
 | La compilación falla con `different roots` en Windows | Clonar el repositorio en la misma unidad donde está la caché de Flutter (normalmente `C:`) |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Desinstalar la aplicación que ya está en el dispositivo (por ejemplo, un APK de GitHub Actions) y volver a ejecutar |
 | Errores de certificado al descargar paquetes o Gradle | Un antivirus que analiza HTTPS puede causarlos: pausar ese análisis durante la descarga y volver a activarlo |
-| Docker: la aplicación móvil recibe error 404 | Se levantó sin `--build`. Ejecutar `docker compose up -d --build` |
+| Docker: la aplicación móvil recibe error 404 o «The route api/... could not be found» | La web en ejecución es una versión anterior (se levantó sin `--build`). Ejecutar `docker compose up -d --build --force-recreate` |
+| Docker: la web no conecta con la base después de cambiar de carpeta | Usar el `.env` de la instalación anterior (sección 3, opción A) |
 | Docker: el puerto 8080 está ocupado | Cambiar `WEB_PORT` y `APP_URL` en el `.env` y repetir `docker compose up -d` |
 | Docker: no se puede ingresar | La contraseña del administrador se crea solo la primera vez: usar `admin:cambiar-clave` (sección 4) |
 | Docker: faltan los usuarios por perfil (había una instalación anterior) | `docker compose exec -u www-data app php artisan db:seed --class=UsuarioOperadorDemoSeeder --force` |
