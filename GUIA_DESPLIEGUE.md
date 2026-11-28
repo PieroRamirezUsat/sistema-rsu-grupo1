@@ -18,7 +18,8 @@ Esta guía permite instalar los tres proyectos y probarlos juntos con los usuari
 5. [Preparar los datos para probar las aplicaciones](#5-preparar-los-datos-para-probar-las-aplicaciones)
 6. [Desplegar las aplicaciones móviles](#6-desplegar-las-aplicaciones-móviles)
 7. [Prueba completa de los tres proyectos](#7-prueba-completa-de-los-tres-proyectos)
-8. [Problemas frecuentes](#8-problemas-frecuentes)
+8. [Verificar los tres proyectos](#8-verificar-los-tres-proyectos)
+9. [Problemas frecuentes](#9-problemas-frecuentes)
 
 ## 1. Orden recomendado
 
@@ -291,7 +292,7 @@ Cada aplicación necesita saber dónde está la web. Se usa el valor que corresp
 
 - La IP de la PC se obtiene con `ipconfig` (Dirección IPv4 del adaptador Wi-Fi). Si Windows pregunta por el firewall, se permite el acceso en redes privadas. Prueba: abrir `http://<IP-de-la-PC>:8000/up` en el navegador del teléfono.
 - La dirección se indica al compilar con `--dart-define=API_URL=...`. También se cambia dentro de la aplicación con el icono de **engranaje** de la pantalla de ingreso.
-- La dirección que traen las aplicaciones por defecto es de un Codespace temporal que puede no estar disponible, por lo que **siempre se debe indicar la propia**.
+- Si no se indica ninguna, las aplicaciones usan `http://10.0.2.2:8000` (emulador con la web en XAMPP). Para un teléfono, Docker o Codespaces se debe indicar la propia.
 
 ### 6.4 Ejecutar desde Android Studio
 
@@ -380,10 +381,83 @@ Para ejecutar el flujo se necesita permiso de escritura en el repositorio; cualq
 | 4 | Conductor | **Iniciar recorrido**, confirmar y permitir la ubicación | El recorrido queda en curso y registra puntos cada 5 segundos |
 | 5 | Ciudadano | Registrarse y elegir la zona indicada en el paso 2 | Se listan las programaciones de la zona |
 | 6 | Ciudadano | Abrir la programación de hoy y tocar **Ver recorrido en mapa** | Se ve el camión y su trayectoria |
-| 7 | Conductor | **Finalizar recorrido** con una observación | El recorrido pasa al historial |
-| 8 | Ciudadano | En el historial, abrir el recorrido y calificarlo | La calificación queda registrada (una sola vez) |
+| 7 | Web | Abrir **Programación → Seguimiento en vivo** | Se ve el mismo camión en el mapa, con su trayectoria, y la pantalla se actualiza sola |
+| 8 | Conductor | **Finalizar recorrido** con una observación | El recorrido pasa al historial y en la web figura **Finalizado** |
+| 9 | Ciudadano | En el historial, abrir el recorrido y calificarlo | La calificación queda registrada (una sola vez) y se ve en la ficha de la web |
 
-## 8. Problemas frecuentes
+### Seguimiento en vivo en la web
+
+La pantalla muestra los recorridos del día (se puede filtrar por fecha, turno y zona). También se llega con el botón **Ver recorrido** de la lista de programaciones y del dashboard.
+
+| Estado | Significado |
+|---|---|
+| En ruta | Llegan ubicaciones del conductor |
+| Sin señal | El recorrido sigue abierto, pero hace más de 30 segundos que no llega una ubicación |
+| Sin cerrar | El turno terminó y el conductor no finalizó el recorrido |
+| Finalizado | Cerrado desde la app; muestra la observación y las calificaciones |
+
+La ven el administrador y los perfiles Jefe de operaciones, Planificador de rutas, Encargado de flota y Solo consulta (permiso `tracking.view`; a otros usuarios se les concede en **Permisos**). En una instalación anterior se activa con `php artisan migrate` (Docker lo ejecuta al levantar con `--build`).
+
+### Muchos ciudadanos a la vez
+
+Todos los que siguen un camión piden la misma dirección, `/api/vivo/<clave>`, que se calcula una vez cada 2 segundos y no una vez por teléfono:
+
+| Despliegue | Quién reutiliza la respuesta | Efecto |
+|---|---|---|
+| Docker o Codespaces | nginx (microcaché) y Laravel | A Laravel llega como máximo una petición cada 2 segundos por recorrido |
+| XAMPP | Solo Laravel (caché en archivos) | La base de datos se consulta una vez cada 2 segundos, pero cada petición pasa por PHP |
+
+- La clave la entrega el seguimiento con sesión y solo mientras el camión está en ruta. La respuesta no lleva datos personales.
+- Requiere la versión de la app del ciudadano de este repositorio. Un APK anterior sigue funcionando con la consulta antigua, que es más pesada.
+- En una instalación anterior: `docker compose up -d --build --force-recreate` (la configuración de nginx cambió) o, en XAMPP, `php artisan migrate`.
+- Para miles de usuarios reales también hace falta un proveedor de mapas propio o contratado: los servidores gratuitos de OpenStreetMap no admiten un uso pesado.
+
+**Prueba de carga** (opcional, con un recorrido en curso y Docker levantado), desde `rsu-proyecto`:
+
+```bash
+docker run --rm -i -e BASE=http://host.docker.internal:8080 -e RUTA=/api/vivo/<clave> -e CIUDADANOS=1000 grafana/k6 run - < tests/carga/seguimiento.js
+```
+
+La `<clave>` aparece en `en_vivo.ruta` de la respuesta de `GET /api/ciudadano/programaciones/{id}/seguimiento`. En PowerShell se usa `Get-Content tests/carga/seguimiento.js | docker run ...`.
+
+## 8. Verificar los tres proyectos
+
+Antes de publicar cambios, `verificar.py` busca errores y fallas de seguridad en la web y en las dos aplicaciones.
+
+**Requisitos:** Python 3.9 o superior, Git, Node, Flutter (sección 6.2), PHP 8.2 y Docker Desktop abierto. La primera vez, preparar la web desde `rsu-proyecto`:
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+En PowerShell, `cp` funciona igual. Si ya existe un `.env`, no copiar encima. Después, desde la carpeta principal del repositorio:
+
+```bash
+python verificar.py
+```
+
+| Opción | Qué hace |
+|---|---|
+| (ninguna) | Revisión completa, incluida la integración entre los tres proyectos |
+| `--rapido` | Sin Docker: repositorio, pruebas de la web y de las aplicaciones |
+| `--carga 1000` | Añade una prueba de carga con 1000 ciudadanos |
+| `--apk` | Compila además los dos instaladores |
+
+| Grupo | Comprobaciones |
+|---|---|
+| Repositorio | Sin archivos `.env`, claves, tokens, instaladores ni conflictos sin resolver |
+| Web | Pruebas automáticas (incluidos permisos de todas las rutas y límites de ingreso), estilo del código y JavaScript |
+| Aplicaciones | `flutter analyze` y `flutter test` en las dos |
+| Seguridad | Dependencias con fallas conocidas (osv-scanner), secretos en el historial (gitleaks) y configuración de despliegue |
+| Integración | Levanta una web nueva en Docker, hace un recorrido completo como conductor, ciudadano y administrador, y confirma que cada aplicación entiende las respuestas del servidor |
+
+La integración usa un proyecto de Docker aparte (`rsu-verificacion`, puerto 8095) que se borra al terminar: no modifica una instalación existente ni sus datos. La primera ejecución descarga imágenes y tarda varios minutos.
+
+El resultado final es **APROBADO** (nada falló), **INCOMPLETO** (alguna comprobación se omitió) o **NO PUBLICAR** (hay fallas, con el detalle de cada una). Una revisión aprobada reduce el riesgo, pero no reemplaza probar las pantallas en un dispositivo ni una auditoría de seguridad profesional.
+
+## 9. Problemas frecuentes
 
 | Síntoma | Solución |
 |---|---|
@@ -409,4 +483,4 @@ Para ejecutar el flujo se necesita permiso de escritura en el repositorio; cualq
 | `Access denied for user 'root'` o `Unknown database` | Revisar las líneas `DB_` del `.env` y que la base `rsu_proyecto` exista |
 | `SQLSTATE[HY000] [2002]` | MySQL no está encendido o el puerto es otro |
 | Los cambios del `.env` no se aplican | Ejecutar `php artisan config:clear` y reiniciar el servidor |
-| Demasiados intentos (error 429) | Esperar un minuto |
+| Demasiados intentos (error 429) | Esperar un minuto. Si no se quita y antes se adelantó el reloj de la computadora o del servidor, ejecutar `php artisan cache:clear` |

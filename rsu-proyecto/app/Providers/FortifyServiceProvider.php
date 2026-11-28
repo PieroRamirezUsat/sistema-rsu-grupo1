@@ -56,10 +56,25 @@ class FortifyServiceProvider extends ServiceProvider
             return Hash::check($request->input('password'), $user->password) && $user->status ? $user : null;
         });
 
+        // Intentos de ingreso: por dirección y, además, por cuenta. La dirección sola no basta, porque detrás de un proxy
+        // (Docker) quien se conecta puede inventarla y seguir probando contraseñas.
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $cuenta = $this->cuenta($request->texto(Fortify::username()));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by("{$cuenta}|{$request->ip()}"),
+                Limit::perMinute(10)->by("cuenta|{$cuenta}"),
+            ];
+        });
+
+        // Lo mismo para las dos apps móviles; cada una cuenta sus intentos por separado.
+        RateLimiter::for('ingreso-app', function (Request $request) {
+            $app = $request->is('api/conductor/*') ? 'conductor' : 'ciudadano';
+
+            return [
+                Limit::perMinute(6)->by("{$app}|ip|{$request->ip()}"),
+                Limit::perMinute(10)->by("{$app}|cuenta|{$this->cuenta($request->texto('email'))}"),
+            ];
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
@@ -73,5 +88,11 @@ class FortifyServiceProvider extends ServiceProvider
                 ($credentialId ?: $request->session()->getId()).'|'.$request->ip()
             );
         });
+    }
+
+    /** El correo escrito de una sola forma (la base de datos no distingue mayúsculas ni tildes). */
+    private function cuenta(string $correo): string
+    {
+        return Str::transliterate(Str::lower(trim($correo)));
     }
 }

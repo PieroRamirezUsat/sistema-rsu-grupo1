@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../core/formato.dart';
+import '../core/refresco.dart';
 import '../core/tema.dart';
 import '../models/modelos.dart';
 import '../services/api.dart';
@@ -25,7 +24,7 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
 
   late DateTime _mes;
   late Future<List<Programacion>> _carga;
-  Timer? _autoRecarga;
+  RefrescoVisible? _autoRecarga;
 
   String get _claveMes => '${_mes.year}-${_mes.month.toString().padLeft(2, '0')}';
 
@@ -36,20 +35,20 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
     _mes = DateTime(hoy.year, hoy.month);
     _carga = _pedir();
     WidgetsBinding.instance.addObserver(this);
-    // Se actualiza sola cada 30 s: el administrador puede reprogramar o iniciar un recorrido.
-    _autoRecarga = Timer.periodic(const Duration(seconds: 30), (_) => _recargarEnSilencio());
+    // Se actualiza sola cada minuto mientras se está viendo: el administrador puede reprogramar o iniciar un recorrido.
+    _autoRecarga = RefrescoVisible(cada: const Duration(seconds: 60), estaVisible: () => mounted && seEstaViendo(context), refrescar: _recargarEnSilencio);
   }
 
   @override
   void dispose() {
-    _autoRecarga?.cancel();
+    _autoRecarga?.cerrar();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
-    if (estado == AppLifecycleState.resumed) _recargarEnSilencio();
+    if (estado == AppLifecycleState.resumed && seEstaViendo(context)) _recargarEnSilencio();
   }
 
   Future<List<Programacion>> _pedir() async => (await Api.instancia.programaciones(mes: _claveMes)).items;
@@ -58,7 +57,11 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
     final clave = _claveMes;
     try {
       final lista = await _pedir();
-      if (mounted && clave == _claveMes) setState(() => _carga = Future.value(lista));
+      if (mounted && clave == _claveMes) {
+        setState(() {
+          _carga = Future.value(lista);
+        });
+      }
     } on ApiError {
       // Sin conexión: se mantiene lo que ya se ve y se intenta en el siguiente ciclo.
     }
@@ -66,7 +69,9 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
 
   Future<void> _recargar() async {
     final f = _pedir();
-    setState(() => _carga = f);
+    setState(() {
+      _carga = f;
+    });
     await f.catchError((_) => <Programacion>[]);
   }
 

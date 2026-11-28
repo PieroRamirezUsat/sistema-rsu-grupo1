@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../core/formato.dart';
+import '../core/refresco.dart';
 import '../core/tema.dart';
 import '../models/modelos.dart';
 import '../services/api.dart';
@@ -26,19 +25,19 @@ class DetalleProgramacionScreen extends StatefulWidget {
 class _DetalleProgramacionScreenState extends State<DetalleProgramacionScreen> {
   Programacion? _p;
   String? _error;
-  Timer? _auto;
+  RefrescoVisible? _auto;
 
   @override
   void initState() {
     super.initState();
     _cargar();
     // Si el conductor inicia (o termina) el recorrido mientras se mira esta pantalla, los botones se actualizan solos.
-    _auto = Timer.periodic(const Duration(seconds: 15), (_) => _cargar(silencioso: true));
+    _auto = RefrescoVisible(cada: const Duration(seconds: 30), estaVisible: () => mounted && seEstaViendo(context), refrescar: () => _cargar(silencioso: true));
   }
 
   @override
   void dispose() {
-    _auto?.cancel();
+    _auto?.cerrar();
     super.dispose();
   }
 

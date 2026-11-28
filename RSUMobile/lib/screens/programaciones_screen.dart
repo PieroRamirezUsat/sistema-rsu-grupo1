@@ -49,7 +49,11 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
   Future<void> _recargarEnSilencio() async {
     try {
       final lista = await Api.instancia.programaciones();
-      if (mounted) setState(() => _carga = Future.value(lista));
+      if (mounted) {
+        setState(() {
+          _carga = Future.value(lista);
+        });
+      }
     } catch (_) {
       // Sin conexión: se mantiene lo que ya se ve y se intenta en el siguiente ciclo.
     }
@@ -57,7 +61,9 @@ class _ProgramacionesScreenState extends State<ProgramacionesScreen> with Widget
 
   Future<void> _recargar() async {
     final f = Api.instancia.programaciones();
-    setState(() => _carga = f);
+    setState(() {
+      _carga = f;
+    });
     await f.catchError((_) => <Programacion>[]);
   }
 

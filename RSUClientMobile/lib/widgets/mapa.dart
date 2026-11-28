@@ -64,9 +64,14 @@ class _MapaCiudadanoState extends State<MapaCiudadano> {
     } else if (widget.seguirCamion && widget.camion != null && widget.camion != anterior.camion) {
       _controlador.move(widget.camion!, _controlador.camera.zoom);
     } else if (widget.zonas.length != anterior.zonas.length && anterior.zonas.isEmpty) {
-      _encuadrar();
+      _encuadrarAlDibujar();
     }
   }
+
+  /// Mover la cámara mientras el mapa se está armando deja las imágenes sin pedir: se espera al fotograma siguiente.
+  void _encuadrarAlDibujar() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _encuadrar();
+      });
 
   List<LatLng> get _todos => [
         ...widget.trayectoria,
@@ -132,7 +137,7 @@ class _MapaCiudadanoState extends State<MapaCiudadano> {
             initialZoom: 15,
             onMapReady: () {
               _listo = true;
-              _encuadrar();
+              _encuadrarAlDibujar();
             },
             onTap: (_, punto) {
               widget.alTocarMapa?.call(punto);

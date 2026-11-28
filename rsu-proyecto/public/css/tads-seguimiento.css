@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Seguimiento en vivo: solo la maquetación propia de esta pantalla.
+   Colores, botones, insignias y tarjetas son los de tads.css (paleta RSU).
+   ========================================================================== */
+
+.sg-conexion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--rsu-slate-600);
+}
+
+.sg-conexion::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rsu-slate-200);
+}
+
+.sg-conexion.viva::before {
+    background: var(--rsu-emerald-500);
+    animation: sg-latido 1.6s ease-in-out infinite;
+}
+
+.sg-conexion.caida::before {
+    background: var(--rsu-red-500);
+}
+
+@keyframes sg-latido {
+    50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sg-conexion.viva::before { animation: none; }
+}
+
+.sg-panel {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.sg-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.sg-item {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--rsu-slate-200);
+    border-left: 4px solid var(--sg-color, var(--rsu-slate-200));
+    border-radius: var(--t-radio);
+    padding: 10px 12px;
+}
+
+.sg-item:hover {
+    border-color: var(--rsu-slate-600);
+    border-left-color: var(--sg-color, var(--rsu-slate-600));
+}
+
+.sg-item.elegido {
+    box-shadow: 0 0 0 2px var(--rsu-emerald-600);
+}
+
+.sg-item header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.sg-item strong {
+    font-size: 0.95rem;
+}
+
+.sg-item small {
+    display: block;
+    color: var(--rsu-slate-600);
+    font-size: 0.78rem;
+}
+
+.sg-derecha {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.sg-mapa-tarjeta {
+    overflow: hidden;
+}
+
+.sg-mapa {
+    height: 62vh;
+    min-height: 360px;
+    z-index: 0;
+}
+
+/* Marcador del camión: un círculo del color del estado */
+.sg-camion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+    background: var(--sg-color, var(--rsu-emerald-600));
+    color: #fff;
+    font-size: 1rem;
+}
+
+.sg-camion.elegido {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 2px 8px rgba(15, 23, 42, 0.35);
+}
+
+.sg-ficha {
+    padding: 14px 16px;
+}
+
+.sg-ficha dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px 16px;
+    margin: 10px 0 0;
+}
+
+.sg-ficha dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--rsu-slate-600);
+}
+
+.sg-ficha dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.sg-opiniones {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+}
+
+.sg-opiniones li {
+    border-top: 1px solid var(--rsu-slate-200);
+    padding: 6px 0;
+}
+
+.sg-estrellas {
+    color: var(--rsu-amber-500);
+    letter-spacing: 1px;
+}
+
+@media (max-width: 992px) {
+    .sg-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .sg-derecha {
+        order: -1;   /* en pantallas angostas el mapa va primero */
+    }
+
+    .sg-lista {
+        max-height: none;
+    }
+
+    .sg-mapa {
+        height: 55vh;
+    }
+}

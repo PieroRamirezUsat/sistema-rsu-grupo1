@@ -83,7 +83,7 @@ class ProgramacionController extends Controller
             return response()->json(['data' => $this->resumenPorGrupo($consulta)]);
         }
 
-        $filas = $consulta->with(['grupo', 'zona', 'turno', 'vehiculo', 'conductor', 'ayudantes'])
+        $filas = $consulta->with(['grupo', 'zona', 'turno', 'vehiculo', 'conductor', 'ayudantes', 'recorrido'])
             ->orderBy('date')->orderBy('shift_id')->orderBy('id')
             ->limit(self::TOPE_LISTADO)->get();
 
@@ -625,6 +625,7 @@ class ProgramacionController extends Controller
             'feriado' => $contexto['feriados'][$p->date->toDateString()] ?? null,
             'sin_asistencia' => $this->sinAsistencia($p, $contexto['presentes']),
             'id' => $p->id,
+            'recorrido_id' => $p->recorrido?->id,
             'grupo_id' => $p->group_id,
             'grupo' => $p->grupo?->name,
             'fecha' => $p->date->format('d/m/Y'),

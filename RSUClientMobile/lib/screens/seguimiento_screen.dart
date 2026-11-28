@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
@@ -14,6 +15,7 @@ import '../widgets/mapa.dart';
 import 'calificar_screen.dart';
 
 /// Seguimiento en vivo: la posición del camión se consulta cada pocos segundos (los mismos que registra el conductor).
+/// En ruta se usa la «foto en vivo», muy liviana; la consulta con sesión solo al abrir, al terminar o si faltan puntos.
 class SeguimientoScreen extends StatefulWidget {
   const SeguimientoScreen({super.key, required this.programacionId});
 
@@ -28,10 +30,13 @@ class _SeguimientoScreenState extends State<SeguimientoScreen> with WidgetsBindi
   Seguimiento? _ultimo;
   String? _error;          // error en la primera carga (no hay nada que mostrar)
   bool _sinRed = false;    // falló una consulta posterior: se sigue mostrando lo último
+  bool _rechazada = false;  // hubo conexión, pero el servidor no atendió la consulta
   bool _consultando = false;
   bool _terminado = false;
   bool _avisoFinMostrado = false;
   LatLng? _miUbicacion;
+  int? _cadaFoto; // ritmo que pide el servidor
+  final _azar = Random();
 
   Timer? _sondeo;
   Timer? _reloj;
@@ -39,6 +44,13 @@ class _SeguimientoScreenState extends State<SeguimientoScreen> with WidgetsBindi
   DateTime _ahora = DateTime.now();
 
   int get _segundos => (_ultimo?.segundosEntrePuntos ?? Sesion.instancia.segundosEntrePuntos).clamp(3, 30).toInt();
+
+  /// Cuánto esperar: bastante más si el camión aún no sale, y siempre con un margen al azar para que
+  /// miles de teléfonos no pregunten en el mismo instante.
+  Duration get _espera {
+    final base = _ultimo?.estado == 'sin_iniciar' ? 20 : (_cadaFoto ?? _segundos).clamp(3, 60).toInt();
+    return Duration(milliseconds: base * 1000 + _azar.nextInt(1000));
+  }
 
   @override
   void initState() {
@@ -78,18 +90,7 @@ class _SeguimientoScreenState extends State<SeguimientoScreen> with WidgetsBindi
     _consultando = true;
     _sondeo?.cancel();
     try {
-      final desdeId = _puntos.isEmpty ? 0 : _puntos.last.id;
-      final s = await Api.instancia.seguimiento(widget.programacionId, desdeId: desdeId);
-      if (!mounted) return;
-      setState(() {
-        _ultimo = s;
-        _puntos.addAll(s.puntos);
-        _desfase = s.ahora.difference(DateTime.now());
-        _error = null;
-        _sinRed = false;
-        _terminado = s.estado != 'en_curso' && s.estado != 'sin_iniciar';
-      });
-      if (_terminado) _avisarFin();
+      if (!await _consultarFoto()) await _consultarCompleto();
     } on ApiError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -97,14 +98,56 @@ class _SeguimientoScreenState extends State<SeguimientoScreen> with WidgetsBindi
           _error = e.mensaje;
         } else {
           _sinRed = true;
+          _rechazada = e.codigo != null;
         }
       });
     } finally {
       _consultando = false;
       if (mounted && !_terminado && _error == null) {
-        _sondeo = Timer(Duration(seconds: _segundos), _consultar);
+        _sondeo = Timer(_espera, _consultar);
       }
     }
+  }
+
+  int get _ultimoId => _puntos.isEmpty ? 0 : _puntos.last.id;
+
+  /// Camino ligero. Devuelve false cuando hace falta la consulta completa.
+  Future<bool> _consultarFoto() async {
+    final acceso = _ultimo?.enVivo;
+    if (acceso == null) return false;
+
+    final FotoEnVivo foto;
+    try {
+      foto = await Api.instancia.fotoEnVivo(acceso.ruta);
+    } on ApiError catch (e) {
+      if (e.codigo == 404) return false;
+      rethrow;
+    }
+
+    final nuevos = foto.nuevosDesde(_ultimoId);
+    if (nuevos == null) return false;
+    if (mounted) {
+      setState(() {
+        _puntos.addAll(nuevos);
+        _cadaFoto = foto.cada;
+        _sinRed = false;
+      });
+    }
+    return true;
+  }
+
+  Future<void> _consultarCompleto() async {
+    final s = await Api.instancia.seguimiento(widget.programacionId, desdeId: _ultimoId);
+    if (!mounted) return;
+    setState(() {
+      _ultimo = s;
+      _puntos.addAll(s.puntos);
+      _desfase = s.ahora.difference(DateTime.now());
+      _error = null;
+      _sinRed = false;
+      _terminado = s.estado != 'en_curso' && s.estado != 'sin_iniciar';
+    });
+    if (_terminado) _avisarFin();
   }
 
   Future<void> _avisarFin() async {
@@ -169,7 +212,9 @@ class _SeguimientoScreenState extends State<SeguimientoScreen> with WidgetsBindi
                             camion: _puntos.isEmpty ? null : _puntos.last.posicion,
                             ubicacion: _miUbicacion,
                           ),
-                          if (_sinRed) _banner('Sin conexión. Reintentando…', Colores.rojo, Colores.rojoSuave, Icons.wifi_off),
+                          if (_sinRed)
+                            _banner(_rechazada ? 'El servidor no pudo responder. Reintentando…' : 'Sin conexión. Reintentando…',
+                                Colores.rojo, Colores.rojoSuave, _rechazada ? Icons.cloud_off : Icons.wifi_off),
                           if (!_sinRed && s.estado == 'en_curso' && _senalPerdida)
                             _banner('Sin señal del camión ${_haceCuanto(_segundosSinSenal!)}. Se muestra su última posición.', Colores.ambar, Colores.ambarSuave, Icons.signal_cellular_connected_no_internet_0_bar),
                         ],

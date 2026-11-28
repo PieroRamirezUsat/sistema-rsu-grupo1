@@ -1,0 +1,14 @@
+# Ajustes para que verificar.py levante una copia aislada: otros nombres y puerto, sin tocar la instalación normal.
+# Se usa junto a rsu-proyecto/docker-compose.yml con el proyecto «rsu-verificacion».
+services:
+  db:
+    container_name: rsu-verificacion-db
+  app:
+    container_name: rsu-verificacion-app
+  web:
+    container_name: rsu-verificacion-web
+    ports: !override
+      - "127.0.0.1:${WEB_PORT}:80"
+  phpmyadmin:
+    container_name: rsu-verificacion-phpmyadmin
+    profiles: ["no-usar"]

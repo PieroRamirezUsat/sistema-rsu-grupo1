@@ -130,4 +130,33 @@ void main() {
     expect(s.recorrido!.enCurso, isTrue);
     expect(s.programacion.zonaNombre, 'Zona Norte');
   });
+
+  group('foto en vivo', () {
+    Map<String, dynamic> punto(int id) => {'id': id, 'lat': -6.76, 'lng': -79.84, 'momento': '2026-11-10T07:00:00-05:00'};
+
+    FotoEnVivo foto({String estado = 'en_curso', int anterior = 0, List<int> ids = const [11, 12, 13]}) =>
+        FotoEnVivo.desdeJson({'estado': estado, 'anterior_id': anterior, 'cada': 5, 'puntos': ids.map(punto).toList()});
+
+    test('entrega solo las ubicaciones que faltan', () {
+      expect(foto().nuevosDesde(11)!.map((p) => p.id), [12, 13]);
+      expect(foto().nuevosDesde(0)!.length, 3);
+      expect(foto().nuevosDesde(13), isEmpty);
+    });
+
+    test('pide la consulta completa si se perdieron ubicaciones', () {
+      expect(foto(anterior: 9).nuevosDesde(5), isNull);
+      expect(foto(anterior: 9).nuevosDesde(9)!.length, 3);
+      expect(foto(anterior: 9).nuevosDesde(0), isNull);
+    });
+
+    test('pide la consulta completa cuando el recorrido termina', () {
+      expect(foto(estado: 'completado', ids: []).nuevosDesde(13), isNull);
+    });
+
+    test('el seguimiento indica la dirección ligera solo si viene', () {
+      final base = {'ahora': '2026-11-10T07:00:00-05:00', 'estado': 'en_curso', 'programacion': programacionJson, 'recorrido': null, 'zona_vertices': [], 'puntos': [], 'segundos_entre_puntos': 5};
+      expect(Seguimiento.desdeJson(base).enVivo, isNull);
+      expect(Seguimiento.desdeJson({...base, 'en_vivo': {'ruta': '/api/vivo/abc', 'cada': 5}}).enVivo!.ruta, '/api/vivo/abc');
+    });
+  });
 }

@@ -69,9 +69,22 @@ return [
         'max_horas_seguidas' => 16,
     ],
 
+    // Seguimiento para miles de ciudadanos (GET /api/vivo/{clave}): cuántas ubicaciones lleva cada foto,
+    // cuántos segundos se reutiliza y en qué almacén de caché se guarda (archivos: no carga la base de datos).
+    'en_vivo' => [
+        'puntos' => 24,
+        'segundos_cache' => 2,
+        'fallidos_por_minuto' => 60,   // claves inexistentes por IP antes de responder 429
+        'cache' => env('EN_VIVO_CACHE', 'file'),
+    ],
+
     'recorridos' => [
         // App del conductor: cuántos minutos antes del inicio del turno se permite iniciar el recorrido.
         'minutos_antes_de_iniciar' => 30,
+        // Panel web «Seguimiento en vivo»: sin ubicaciones durante este tiempo, el recorrido se muestra «Sin señal»;
+        // y máximo de puntos por recorrido que se entregan en cada consulta.
+        'segundos_sin_senal' => 30,
+        'puntos_por_consulta' => 3000,
         // Cada cuántos segundos la app registra la posición GPS durante el recorrido.
         'segundos_entre_puntos' => 5,
         // Máximo de puntos que la app puede enviar en un solo lote (cuando estuvo sin señal y se pone al día).

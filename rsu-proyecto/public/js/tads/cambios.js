@@ -265,7 +265,12 @@
                         </div>
                         <footer>
                             <span class="t-ficha-cuenta"><strong>${p.personas}</strong> ${p.personas === 1 ? 'persona' : 'personas'}<small>conductor y ayudantes</small></span>
-                            <button type="button" class="btn t-boton btn-sm" data-ver-detalles="${p.id}"><i class="bi bi-eye-fill me-1"></i> Ver detalles</button>
+                            <div class="d-flex align-items-center gap-2 text-nowrap">
+                                ${p.recorrido_id && contenedor.dataset.urlSeguimiento
+                                    ? `<a class="t-boton-icono t-exito" href="${contenedor.dataset.urlSeguimiento}?recorrido=${p.recorrido_id}" title="Ver recorrido en el mapa" aria-label="Ver recorrido en el mapa"><i class="bi bi-broadcast"></i></a>`
+                                    : ''}
+                                <button type="button" class="btn t-boton btn-sm" data-ver-detalles="${p.id}"><i class="bi bi-eye-fill me-1"></i> Ver detalles</button>
+                            </div>
                         </footer>
                     </article>`).join('');
             }

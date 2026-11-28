@@ -95,6 +95,9 @@ final class CatalogoPermisos
                     ['titulo' => 'Dashboard', 'icono' => 'bi-speedometer2', 'permisos' => [
                         ['codigo' => 'dashboard.view', 'texto' => 'Ver Dashboard', 'tipo' => self::VER],
                     ]],
+                    ['titulo' => 'Seguimiento en vivo', 'icono' => 'bi-broadcast', 'permisos' => [
+                        ['codigo' => 'tracking.view', 'texto' => 'Ver Seguimiento en vivo', 'tipo' => self::VER],
+                    ]],
                 ],
             ],
             [
@@ -130,7 +133,7 @@ final class CatalogoPermisos
         'personal' => 'employees', 'contratos' => 'contracts', 'asistencias' => 'attendances',
         'vacaciones' => 'vacations', 'turnos' => 'shifts', 'zonas' => 'zones', 'feriados' => 'holidays',
         'grupos' => 'employeegroups', 'programaciones' => 'scheduling', 'motivos' => 'reasons',
-        'cambios' => 'scheduling-changes',
+        'cambios' => 'scheduling-changes', 'seguimiento' => 'tracking',
     ];
 
     /** Rutas que no siguen la regla general. Un arreglo significa «cualquiera de estos permisos». */

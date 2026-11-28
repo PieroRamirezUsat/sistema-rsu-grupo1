@@ -10,7 +10,7 @@ class Sesion {
   static final Sesion instancia = Sesion._();
 
   /// Se puede fijar al compilar con `--dart-define=API_URL=<origen HTTPS>`.
-  static const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'https://glowing-spoon-qw4j6rv75vx24jq9-8080.app.github.dev');
+  static const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000');
 
   late SharedPreferences _prefs;
   String? token;

@@ -28,7 +28,9 @@ class _DetalleRecorridoScreenState extends State<DetalleRecorridoScreen> {
     _carga = Api.instancia.recorrido(widget.recorridoId);
   }
 
-  void _recargar() => setState(() => _carga = Api.instancia.recorrido(widget.recorridoId));
+  void _recargar() => setState(() {
+        _carga = Api.instancia.recorrido(widget.recorridoId);
+      });
 
   Future<void> _calificar(Recorrido r) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => CalificarScreen(recorridoId: r.id)));

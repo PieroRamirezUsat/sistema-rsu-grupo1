@@ -810,7 +810,7 @@ return [
             ],
         ],
         [
-            'text' => 'Programación', 'can' => ['shifts.view', 'zones.view', 'holidays.view', 'employeegroups.view', 'scheduling.view', 'dashboard.view'],
+            'text' => 'Programación', 'can' => ['shifts.view', 'zones.view', 'holidays.view', 'employeegroups.view', 'scheduling.view', 'dashboard.view', 'tracking.view'],
             'icon' => 'bi bi-calendar3',
             'submenu' => [
                 ['text' => 'Turnos', 'route' => 'admin.turnos.index', 'can' => 'shifts.view', 'icon' => 'bi bi-clock-fill'],
@@ -819,6 +819,7 @@ return [
                 ['text' => 'Grupos de personal', 'route' => 'admin.grupos.index', 'can' => 'employeegroups.view', 'icon' => 'bi bi-people-fill'],
                 ['text' => 'Programación', 'route' => 'admin.programaciones.index', 'can' => 'scheduling.view', 'icon' => 'bi bi-clock-history'],
                 ['text' => 'Dashboard', 'route' => 'admin.programaciones.dashboard', 'can' => 'dashboard.view', 'icon' => 'bi bi-speedometer2'],
+                ['text' => 'Seguimiento en vivo', 'route' => 'admin.seguimiento.index', 'can' => 'tracking.view', 'icon' => 'bi bi-broadcast'],
             ],
         ],
         [
@@ -892,6 +893,7 @@ return [
                 ['type' => 'css', 'asset' => true, 'location' => 'css/tads.css'],
                 ['type' => 'css', 'asset' => true, 'location' => 'css/tads-cambios.css'],
                 ['type' => 'css', 'asset' => true, 'location' => 'css/tads-permisos.css'],
+                ['type' => 'css', 'asset' => true, 'location' => 'css/tads-seguimiento.css'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/gestor.js'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/vehiculos.js'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/asistencias.js'],
@@ -907,6 +909,7 @@ return [
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/zonas.js'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/cambios.js'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/rutas.js'],
+                ['type' => 'js', 'asset' => true, 'location' => 'js/tads/seguimiento.js'],
                 ['type' => 'js', 'asset' => true, 'location' => 'js/tads/app-admin.js'],
             ],
         ],

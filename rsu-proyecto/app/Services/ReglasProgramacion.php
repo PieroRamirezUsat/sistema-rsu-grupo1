@@ -427,16 +427,6 @@ class ReglasProgramacion
             }
         }
 
-        // Una programación nueva no puede ser de un turno que ya terminó (por ejemplo, la mañana de hoy a las 15:00).
-        if ($turno && $ignorarIds === []) {
-            $terminadas = array_values(array_filter($fechas, fn (string $f) => now()->gte($turno->finDe($f))));
-
-            if ($terminadas) {
-                $errores[] = "El turno {$turno->name} ({$turno->rango}) ya terminó ".self::diasTexto($terminadas).': no se puede programar un turno que ya pasó. Programe desde mañana o elija otro turno.';
-                $this->problema('fechas', "Turno {$turno->name}", 'ya terminó '.self::diasTexto($terminadas), $terminadas, 'Programe desde mañana o elija otro turno.');
-            }
-        }
-
         $idConductor = (int) ($s['conductor_id'] ?? 0);
         $idsAyudantes = array_values(array_filter(array_map('intval', (array) ($s['ayudantes'] ?? []))));
         $todos = array_values(array_filter([$idConductor, ...$idsAyudantes]));
@@ -753,12 +743,6 @@ class ReglasProgramacion
                     if ($tipo === 'cruce') {
                         $choque ??= [$otraFecha, $otroTurno];
                     }
-                }
-
-                // Turnos pegados: dos seguidos (16 h) sí; tres (24 h sin parar) no.
-                if (($horas = $this->horasSeguidas($mapas, $fecha, $turnoId)) > $maxHoras) {
-                    $porCadena[] = $fecha;
-                    $mayorCadena = max($mayorCadena, $horas);
                 }
 
                 // Turnos pegados: dos seguidos (16 h) sí; tres (24 h sin parar) no.

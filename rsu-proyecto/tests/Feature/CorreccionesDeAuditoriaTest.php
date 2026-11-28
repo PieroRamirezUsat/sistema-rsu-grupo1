@@ -91,12 +91,20 @@ class CorreccionesDeAuditoriaTest extends TestCase
 
     /* ---------------------------- usuarios del sistema ---------------------------- */
 
+    /** Los datos obligatorios del formulario de usuarios (Avance 05). */
+    private function datosDeUsuario(array $cambios): array
+    {
+        return $cambios + ['last_name' => 'De Prueba', 'dni' => '41234567', 'birthdate' => '1990-05-20', 'role' => 'administrador', 'address' => 'Av. Principal 123, Chiclayo'];
+    }
+
     public function test_se_crea_un_administrador_con_contrasena_fuerte(): void
     {
-        $this->postJson(route('admin.usuarios.store'), ['name' => 'Otro Admin', 'email' => 'OTRO@rsu.test', 'password' => '12345678', 'password_confirmation' => '12345678', 'status' => 1])
+        $datos = $this->datosDeUsuario(['name' => 'Otro Admin', 'email' => 'OTRO@rsu.test']);
+
+        $this->postJson(route('admin.usuarios.store'), $datos + ['password' => '12345678', 'password_confirmation' => '12345678', 'status' => 1])
             ->assertStatus(422)->assertJsonValidationErrors('password');
 
-        $this->postJson(route('admin.usuarios.store'), ['name' => 'Otro Admin', 'email' => 'OTRO@rsu.test', 'password' => 'Clave1234x', 'password_confirmation' => 'Clave1234x', 'status' => 1])
+        $this->postJson(route('admin.usuarios.store'), $datos + ['password' => 'Clave1234x', 'password_confirmation' => 'Clave1234x', 'status' => 1])
             ->assertOk();
 
         $this->assertDatabaseHas('users', ['email' => 'otro@rsu.test', 'status' => true]);
@@ -106,7 +114,7 @@ class CorreccionesDeAuditoriaTest extends TestCase
     {
         $this->deleteJson(route('admin.usuarios.destroy', $this->admin->id))->assertStatus(422);
 
-        $this->putJson(route('admin.usuarios.update', $this->admin->id), ['name' => 'Admin Principal', 'email' => $this->admin->email, 'status' => 0])
+        $this->putJson(route('admin.usuarios.update', $this->admin->id), $this->datosDeUsuario(['name' => 'Admin Principal', 'email' => $this->admin->email]) + ['status' => 0])
             ->assertStatus(422)->assertJsonValidationErrors('status');
 
         $this->assertEquals(1, $this->admin->fresh()->status);

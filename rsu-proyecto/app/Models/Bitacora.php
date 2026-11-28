@@ -22,7 +22,7 @@ class Bitacora extends Model
     }
 
     /** Campos que nunca se guardan en la bitácora. */
-    private const OMITIDOS = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'created_at', 'updated_at'];
+    private const OMITIDOS = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'live_key', 'created_at', 'updated_at'];
 
     public function usuario(): BelongsTo
     {

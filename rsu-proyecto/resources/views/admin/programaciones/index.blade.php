@@ -28,6 +28,7 @@
          data-permiso="scheduling"
          data-permisos="{{ auth()->user()->permisosParaVista() }}"
          data-url-listado="{{ route('admin.programaciones.index') }}"
+         @if (auth()->user()->tienePermiso('tracking.view')) data-url-seguimiento="{{ route('admin.seguimiento.index') }}" @endif
          data-url-recurso="{{ url('admin/programaciones') }}"
          data-url-crear="{{ route('admin.programaciones.create') }}"
          data-url-masiva="{{ route('admin.programaciones.masiva') }}"

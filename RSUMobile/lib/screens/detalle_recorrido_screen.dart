@@ -26,7 +26,9 @@ class _DetalleRecorridoScreenState extends State<DetalleRecorridoScreen> {
     _carga = Api.instancia.recorrido(widget.recorridoId);
   }
 
-  void _recargar() => setState(() => _carga = Api.instancia.recorrido(widget.recorridoId));
+  void _recargar() => setState(() {
+        _carga = Api.instancia.recorrido(widget.recorridoId);
+      });
 
   @override
   Widget build(BuildContext context) {

@@ -291,6 +291,40 @@ class Recorrido {
   List<LatLng> get trayectoria => puntos.map((p) => p.posicion).toList();
 }
 
+/// Dirección ligera que entrega el seguimiento mientras el camión está en ruta.
+class AccesoEnVivo {
+  final String ruta; // /api/vivo/{clave}
+  final int cada;    // segundos entre consultas
+
+  AccesoEnVivo(this.ruta, this.cada);
+
+  factory AccesoEnVivo.desdeJson(Map<String, dynamic> j) => AccesoEnVivo(j['ruta'] as String, (j['cada'] ?? 5) as int);
+}
+
+/// «Foto en vivo»: las últimas ubicaciones del camión, iguales para todos los que lo siguen.
+class FotoEnVivo {
+  final String estado;
+  final int anteriorId; // ubicación justo anterior a las que vienen (0 = vienen todas)
+  final int cada;
+  final List<Punto> puntos;
+
+  FotoEnVivo({required this.estado, required this.anteriorId, required this.cada, required this.puntos});
+
+  factory FotoEnVivo.desdeJson(Map<String, dynamic> j) => FotoEnVivo(
+        estado: (j['estado'] ?? '') as String,
+        anteriorId: (j['anterior_id'] ?? 0) as int,
+        cada: (j['cada'] ?? 5) as int,
+        puntos: ((j['puntos'] as List?) ?? const []).map((p) => Punto.desdeJson(Map<String, dynamic>.from(p as Map))).toList(),
+      );
+
+  /// Ubicaciones posteriores a [ultimoId]. Devuelve null si hay que pedir el seguimiento completo:
+  /// el recorrido terminó, o se perdieron ubicaciones que ya no entran en la foto.
+  List<Punto>? nuevosDesde(int ultimoId) {
+    if (estado != 'en_curso' || anteriorId > ultimoId) return null;
+    return puntos.where((p) => p.id > ultimoId).toList();
+  }
+}
+
 /// Respuesta del seguimiento en vivo (cada consulta trae solo los puntos nuevos).
 class Seguimiento {
   final DateTime ahora;
@@ -300,8 +334,9 @@ class Seguimiento {
   final List<LatLng> zonaVertices;
   final List<Punto> puntos;
   final int segundosEntrePuntos;
+  final AccesoEnVivo? enVivo; // solo mientras está en ruta
 
-  Seguimiento({required this.ahora, required this.estado, required this.programacion, this.recorrido, required this.zonaVertices, required this.puntos, required this.segundosEntrePuntos});
+  Seguimiento({required this.ahora, required this.estado, required this.programacion, this.recorrido, required this.zonaVertices, required this.puntos, required this.segundosEntrePuntos, this.enVivo});
 
   factory Seguimiento.desdeJson(Map<String, dynamic> j) => Seguimiento(
         ahora: _momento(j['ahora'])!,
@@ -311,5 +346,6 @@ class Seguimiento {
         zonaVertices: _puntos(j['zona_vertices']),
         puntos: ((j['puntos'] as List?) ?? const []).map((p) => Punto.desdeJson(Map<String, dynamic>.from(p as Map))).toList(),
         segundosEntrePuntos: (j['segundos_entre_puntos'] ?? 5) as int,
+        enVivo: j['en_vivo'] == null ? null : AccesoEnVivo.desdeJson(Map<String, dynamic>.from(j['en_vivo'] as Map)),
       );
 }

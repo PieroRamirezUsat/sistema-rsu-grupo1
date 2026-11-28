@@ -1031,9 +1031,12 @@
                 const quien = `${fila.fecha} · ${fila.zona ?? ''} · ${fila.turno ?? ''}`;
                 const boton = (clase, icono, titulo, atributos) => `<button type="button" class="btn t-boton-icono ${clase}" ${atributos} data-bs-toggle="tooltip" title="${titulo}"><i class="bi ${icono}"></i></button>`;
                 const grupo = fila.grupo_id ? boton('t-info', 'bi-people-fill', 'Detalles del grupo', `data-detalle-grupo="${fila.grupo_id}"`) : '';
+                const recorrido = fila.recorrido_id && contenedor.dataset.urlSeguimiento
+                    ? `<a class="t-boton-icono t-exito" href="${contenedor.dataset.urlSeguimiento}?recorrido=${fila.recorrido_id}" data-bs-toggle="tooltip" title="Ver recorrido en el mapa"><i class="bi bi-broadcast"></i></a>`
+                    : '';
 
                 if (fila.estado === 'finalizado') {
-                    return Tads.acciones(boton('t-info', 'bi-eye-fill', 'Ver detalle', `data-historial="${fila.id}" data-titulo="${Tads.escapar(quien)}"`), grupo);
+                    return Tads.acciones(boton('t-info', 'bi-eye-fill', 'Ver detalle', `data-historial="${fila.id}" data-titulo="${Tads.escapar(quien)}"`), grupo, recorrido);
                 }
 
                 const finalizar = fila.puede_finalizar
@@ -1046,6 +1049,7 @@
                     boton('t-info', 'bi-clock-history', 'Ver historial de cambios', `data-historial="${fila.id}" data-titulo="${Tads.escapar(quien)}"`),
                     grupo,
                     finalizar,
+                    recorrido,
                 );
             }
 

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ModeloController;
 use App\Http\Controllers\Admin\MotivoController;
 use App\Http\Controllers\Admin\PersonalController;
 use App\Http\Controllers\Admin\ProgramacionController;
+use App\Http\Controllers\Admin\SeguimientoController;
 use App\Http\Controllers\Admin\TipoPersonalController;
 use App\Http\Controllers\Admin\TipoVehiculoController;
 use App\Http\Controllers\Admin\TurnoController;
@@ -106,6 +107,10 @@ Route::middleware([...$protegidas, VerificarPermiso::class])->prefix('admin')->g
     Route::post('programaciones/reemplazo', [ProgramacionController::class, 'guardarReemplazo'])->name('admin.programaciones.reemplazo.guardar');
     Route::post('programaciones/feriados/quitar', [ProgramacionController::class, 'quitarEnFeriados'])->name('admin.programaciones.feriados.quitar');
     Route::get('programaciones/dashboard', [DashboardProgramacionController::class, 'index'])->name('admin.programaciones.dashboard');
+    // ---- Seguimiento en vivo de los recorridos (solo consulta; los registra la app del conductor)
+    Route::get('seguimiento', [SeguimientoController::class, 'index'])->name('admin.seguimiento.index');
+    Route::get('seguimiento/datos', [SeguimientoController::class, 'datos'])->name('admin.seguimiento.datos');
+    Route::get('seguimiento/{recorrido}', [SeguimientoController::class, 'show'])->whereNumber('recorrido')->name('admin.seguimiento.show');
     Route::get('programaciones/masiva/feriados', [ProgramacionController::class, 'feriadosDelRango'])->name('admin.programaciones.masiva.feriados');
     Route::get('programaciones/grupo/{grupo}/detalle', [ProgramacionController::class, 'detalleDeGrupo'])->name('admin.programaciones.grupo');
     Route::get('programaciones/{programacion}/candidatos', [ProgramacionController::class, 'candidatos'])->name('admin.programaciones.candidatos');

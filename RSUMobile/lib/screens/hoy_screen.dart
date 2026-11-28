@@ -52,7 +52,11 @@ class _HoyScreenState extends State<HoyScreen> with WidgetsBindingObserver {
     if (_iniciando) return;
     try {
       final p = await _pedir();
-      if (mounted && !_iniciando) setState(() => _carga = Future.value(p));
+      if (mounted && !_iniciando) {
+        setState(() {
+          _carga = Future.value(p);
+        });
+      }
     } catch (_) {
       // Sin conexión: se mantiene lo que ya se ve y se intenta en el siguiente ciclo.
     }
@@ -63,7 +67,9 @@ class _HoyScreenState extends State<HoyScreen> with WidgetsBindingObserver {
 
   Future<void> _recargar() async {
     final f = _pedir();
-    setState(() => _carga = f);
+    setState(() {
+      _carga = f;
+    });
     await f.catchError((_) => null);
   }
 

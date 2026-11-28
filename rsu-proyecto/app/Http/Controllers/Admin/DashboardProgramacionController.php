@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Programacion;
 use App\Models\Turno;
 use App\Services\MonitorDeProgramacion;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 /**
@@ -27,6 +28,8 @@ class DashboardProgramacionController extends Controller
 
         [$fecha, $turnoId] = $this->filtros($request);
         $filas = $this->monitor->delDia($fecha, $turnoId);
+        // Para el botón «Ver recorrido»: una sola consulta con los recorridos de todas las programaciones del día.
+        (new Collection($filas->pluck('programacion')->all()))->load('recorrido');
 
         return response()->json([
             'fecha' => $fecha,
@@ -44,6 +47,7 @@ class DashboardProgramacionController extends Controller
 
                 return [
                     'id' => $p->id,
+                    'recorrido_id' => $p->recorrido?->id,
                     'zona_id' => $p->zone_id,
                     'zona' => $p->zona?->name,
                     'grupo' => $p->grupo?->name ?? 'Sin grupo',

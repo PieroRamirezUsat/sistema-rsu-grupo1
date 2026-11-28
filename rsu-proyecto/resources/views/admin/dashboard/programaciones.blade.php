@@ -18,7 +18,8 @@
          id="moduloDashboardProgramacion"
          data-tads-modulo="dashboardProgramacion"
          data-url-listado="{{ route('admin.programaciones.dashboard') }}"
-         data-url-programaciones="{{ url('admin/programaciones') }}">
+         data-url-programaciones="{{ url('admin/programaciones') }}"
+         @if (auth()->user()->tienePermiso('tracking.view')) data-url-seguimiento="{{ route('admin.seguimiento.index') }}" @endif>
 
         {{-- Las tarjetas también son filtros: un clic muestra solo esas programaciones; otro clic (o «Total») las muestra todas. --}}
         <div class="av-kpis" id="kpisDashboard">

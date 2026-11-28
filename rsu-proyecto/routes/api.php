@@ -7,10 +7,14 @@ use App\Http\Controllers\Api\Ciudadano\ZonaController as ZonaCiudadano;
 use App\Http\Controllers\Api\Conductor\AccesoController;
 use App\Http\Controllers\Api\Conductor\ProgramacionController;
 use App\Http\Controllers\Api\Conductor\RecorridoController;
+use App\Http\Controllers\Api\EnVivoController;
 use App\Http\Controllers\Api\HealthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+
+// Foto en vivo de un recorrido para miles de ciudadanos: sin sesión (la clave es difícil de adivinar) y reutilizable por nginx.
+Route::get('vivo/{clave}', EnVivoController::class)->where('clave', '[A-Za-z0-9]{40}')->name('api.vivo');
 
 /*
 | API de la app móvil del conductor (Avance 6). Todas las rutas quedan bajo /api/conductor.
@@ -19,7 +23,7 @@ Route::get('/health', HealthController::class);
 
 Route::prefix('conductor')->name('api.conductor.')->group(function () {
     // Cada límite lleva su propio nombre (tercer parámetro): sin él, Laravel cuenta juntas todas las rutas de una misma IP.
-    Route::post('login', [AccesoController::class, 'login'])->middleware('throttle:6,1,conductor-login')->name('login');
+    Route::post('login', [AccesoController::class, 'login'])->middleware('throttle:ingreso-app')->name('login');
 
     Route::middleware(['auth:sanctum', 'conductor', 'throttle:120,1,conductor-api'])->group(function () {
         Route::get('perfil', [AccesoController::class, 'perfil'])->name('perfil');
@@ -48,7 +52,7 @@ Route::prefix('conductor')->name('api.conductor.')->group(function () {
 
 Route::prefix('ciudadano')->name('api.ciudadano.')->group(function () {
     Route::post('registro', [AccesoCiudadano::class, 'registro'])->middleware('throttle:10,1,ciudadano-registro')->name('registro');
-    Route::post('login', [AccesoCiudadano::class, 'login'])->middleware('throttle:6,1,ciudadano-login')->name('login');
+    Route::post('login', [AccesoCiudadano::class, 'login'])->middleware('throttle:ingreso-app')->name('login');
 
     // Públicas: se usan al registrarse, cuando todavía no hay sesión.
     Route::middleware('throttle:60,1,ciudadano-zonas')->group(function () {

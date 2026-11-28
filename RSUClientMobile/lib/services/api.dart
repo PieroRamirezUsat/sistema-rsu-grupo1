@@ -177,6 +177,26 @@ class Api {
     return Seguimiento.desdeJson(j);
   }
 
+  /// Foto en vivo del camión. Se pide sin sesión para que el servidor reparta la misma respuesta entre todos.
+  Future<FotoEnVivo> fotoEnVivo(String ruta) async {
+    final http.Response r;
+    try {
+      r = await _cliente.get(Uri.parse('${_sesion.servidor}$ruta'), headers: const {'Accept': 'application/json'}).timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw ApiError('El servidor no respondió a tiempo. Revise su conexión.');
+    } on SocketException {
+      throw ApiError('No se pudo conectar con el servidor (${_sesion.servidor}). Revise su conexión.');
+    } on http.ClientException {
+      throw ApiError('No se pudo conectar con el servidor (${_sesion.servidor}).');
+    }
+    if (r.statusCode != 200) throw ApiError('Error del servidor (${r.statusCode}).', r.statusCode);
+    try {
+      return FotoEnVivo.desdeJson(Map<String, dynamic>.from(jsonDecode(r.body) as Map));
+    } catch (_) {
+      throw ApiError('El servidor envió una respuesta que no se pudo leer.');
+    }
+  }
+
   /* ------------------------------ recorridos ------------------------------ */
 
   Future<({List<Recorrido> items, int pagina, int ultima})> historial({int pagina = 1}) async {

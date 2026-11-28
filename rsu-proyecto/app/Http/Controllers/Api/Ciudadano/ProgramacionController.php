@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Api\Ciudadano;
 
 use App\Http\Controllers\Controller;
-use App\Models\PuntoRecorrido;
 use App\Models\Programacion;
+use App\Models\PuntoRecorrido;
 use App\Services\ServicioCiudadano;
+use App\Services\ServicioEnVivo;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
 /** Programaciones de la zona del ciudadano y seguimiento en vivo del camión. */
 class ProgramacionController extends Controller
 {
-    public function __construct(private ServicioCiudadano $servicio) {}
+    public function __construct(private ServicioCiudadano $servicio, private ServicioEnVivo $enVivo) {}
 
     /** Lista del mes (por defecto el actual) de la zona del ciudadano. */
     public function index(Request $request): JsonResponse
@@ -74,6 +75,8 @@ class ProgramacionController extends Controller
             'zona_vertices' => $p->zona ? $p->zona->vertices() : [],
             'puntos' => $puntos->map(fn ($pt) => $this->servicio->punto($pt))->all(),
             'segundos_entre_puntos' => (int) config('proyecto.recorridos.segundos_entre_puntos', 5),
+            // Mientras está en ruta, la app sigue el camión por esta dirección ligera en vez de repetir esta consulta.
+            'en_vivo' => $r?->enCurso() ? $this->enVivo->acceso($r) : null,
         ]);
     }
 
