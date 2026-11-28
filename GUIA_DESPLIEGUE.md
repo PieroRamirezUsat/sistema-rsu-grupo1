@@ -252,18 +252,34 @@ También se puede preparar a mano desde el panel: crear una programación de hoy
 
 ### 6.1 Requisitos
 
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9 (los proyectos exigen Dart 3.13.7 o superior).
+- [Git](https://git-scm.com/downloads) (Flutter también lo necesita).
+- [Flutter](https://docs.flutter.dev/install) 3.47.9 (los proyectos exigen Dart 3.13.7 o superior).
 - [Android Studio](https://developer.android.com/studio) con el SDK de Android.
 - Un emulador de Android o un teléfono con **Depuración USB** activada.
+- Conexión a internet y varios GB libres en disco para las descargas de la primera compilación.
 
-Comprobar la instalación y aceptar las licencias:
+### 6.2 Instalar Flutter y preparar Android Studio (una sola vez)
 
-```bash
-flutter doctor
-flutter doctor --android-licenses
-```
+Los pasos son para Windows. Quien solo quiera probar las aplicaciones sin instalar Flutter puede usar la sección 6.7.
 
-### 6.2 Dirección del servidor
+1. **Flutter.** Descargar [Flutter 3.47.9 para Windows](https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.47.9-stable.zip) (otras versiones y sistemas en el [archivo de versiones](https://docs.flutter.dev/install/archive)) y descomprimirlo de modo que quede la carpeta `C:\flutter`. Conviene una ruta sin espacios y fuera de `C:\Archivos de programa`.
+2. **Variable Path.** En el buscador de Windows abrir **Editar las variables de entorno del sistema** → **Variables de entorno** → en **Path** (variables de usuario) → **Nuevo** → `C:\flutter\bin`. Cerrar y volver a abrir las terminales.
+3. **Modo de desarrollador.** Flutter lo necesita en Windows para los complementos: ejecutar `start ms-settings:developers` y activar **Modo de desarrollador**.
+4. **Android Studio.** Instalarlo con las opciones por defecto, que incluyen el SDK de Android.
+5. **Herramientas del SDK.** Abrir **SDK Manager** (en la pantalla de bienvenida, **More Actions → SDK Manager**; con un proyecto abierto, **Tools → SDK Manager**), pestaña **SDK Tools**, marcar **Android SDK Command-line Tools (latest)** y pulsar **Apply**.
+6. **Complementos.** En **Plugins** (en un proyecto abierto, **File → Settings → Plugins**), pestaña **Marketplace**, instalar **Flutter**, aceptar la instalación de **Dart** y reiniciar Android Studio.
+7. **Comprobar.** En una terminal nueva, aceptar las licencias (responder `y`) y revisar el diagnóstico:
+
+   ```bash
+   flutter doctor --android-licenses
+   flutter doctor
+   ```
+
+   Deben aparecer correctos **Flutter** y **Android toolchain**. Los avisos de Visual Studio no afectan a estas aplicaciones.
+
+8. **Emulador.** En **Device Manager → Create Virtual Device**, elegir un teléfono (por ejemplo, **Medium Phone**), descargar una imagen del sistema y encenderlo con ▶. Para ver las dos aplicaciones a la vez se crea un segundo emulador de la misma forma (consume memoria; con un solo emulador también funciona).
+
+### 6.3 Dirección del servidor
 
 Cada aplicación necesita saber dónde está la web. Se usa el valor que corresponda, **sin `/api` ni `/` al final**:
 
@@ -277,9 +293,35 @@ Cada aplicación necesita saber dónde está la web. Se usa el valor que corresp
 - La dirección se indica al compilar con `--dart-define=API_URL=...`. También se cambia dentro de la aplicación con el icono de **engranaje** de la pantalla de ingreso.
 - La dirección que traen las aplicaciones por defecto es de un Codespace temporal que puede no estar disponible, por lo que **siempre se debe indicar la propia**.
 
-### 6.3 Ejecutar en el emulador o en el teléfono
+### 6.4 Ejecutar desde Android Studio
 
-Con el emulador encendido o el teléfono conectado (`flutter devices` lo muestra).
+Cada aplicación es un proyecto distinto y se abre por separado. La web debe estar encendida (sección 3) y los datos preparados (sección 5).
+
+1. **File → Open** (o **Open** en la pantalla de bienvenida) y elegir la carpeta `sistema-rsu-grupo1\RSUMobile`. Se selecciona esa carpeta, no la raíz del repositorio ni la subcarpeta `android`.
+2. Repetir con `sistema-rsu-grupo1\RSUClientMobile` y elegir **New Window**, para tener las dos abiertas.
+3. Si Android Studio pide el SDK: **File → Settings → Languages & Frameworks → Flutter** → **Flutter SDK path** = `C:\flutter`.
+4. En cada ventana, pulsar **Pub get** en el aviso superior, o ejecutar en la pestaña **Terminal**:
+
+   ```bash
+   flutter pub get
+   ```
+
+5. En cada ventana, **Run → Edit Configurations** → configuración `main.dart` → en **Additional run args** escribir la dirección de la web según la tabla de la sección 6.3. Para un emulador con la web en XAMPP:
+
+   ```text
+   --dart-define=API_URL=http://10.0.2.2:8000
+   ```
+
+6. En la barra superior elegir el emulador o el teléfono y pulsar **Run ▶**. La primera compilación descarga componentes y tarda varios minutos.
+
+| Proyecto | Aplicación que se instala | Cómo ingresar |
+|---|---|---|
+| `RSUMobile` | Conductor | Usuario de la sección 4 |
+| `RSUClientMobile` | Ciudadano | Crear una cuenta desde la propia aplicación |
+
+### 6.5 Ejecutar desde la terminal
+
+Alternativa sin abrir Android Studio, con el emulador encendido o el teléfono conectado (`flutter devices` lo muestra).
 
 Conductor:
 
@@ -297,9 +339,7 @@ flutter pub get
 flutter run --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
-Las dos aplicaciones se pueden instalar en el mismo emulador o teléfono.
-
-En Android Studio se puede abrir cada carpeta como proyecto y agregar `--dart-define=API_URL=...` en **Run → Edit Configurations → Additional run args**.
+Las dos aplicaciones se pueden instalar en el mismo emulador o teléfono. Con dos dispositivos, se indica cuál usar con `flutter run -d <id>` (el identificador lo muestra `flutter devices`).
 
 **Ubicación en el emulador.** El emulador arranca lejos de Chiclayo. Para situarlo dentro de la Zona Norte: botón **⋮ (Extended controls) → Location**, latitud `-6.7540` y longitud `-79.8375`, o con el comando (primero la longitud):
 
@@ -309,7 +349,7 @@ adb emu geo fix -79.8375 -6.7540
 
 Para simular que el camión avanza se envían varios puntos, cambiando un poco la longitud cada pocos segundos.
 
-### 6.4 Generar los instaladores (APK)
+### 6.6 Generar los instaladores (APK)
 
 En cada carpeta:
 
@@ -319,7 +359,7 @@ flutter build apk --release --dart-define=API_URL=http://<IP-de-la-PC>:8000
 
 El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`. Se copia al teléfono y se instala permitiendo la instalación de aplicaciones de origen desconocido, o con `adb install build/app/outputs/flutter-apk/app-release.apk`. Estos APK están firmados con la clave de depuración: sirven para pruebas, no para publicar en Google Play.
 
-### 6.5 Alternativa: compilar el APK con GitHub Actions
+### 6.7 Alternativa: compilar el APK con GitHub Actions
 
 Sirve para obtener el APK sin instalar Flutter.
 
@@ -349,6 +389,13 @@ Para ejecutar el flujo se necesita permiso de escritura en el repositorio; cualq
 |---|---|
 | La aplicación no se conecta | Revisar la dirección con el engranaje, que la web esté encendida y que el teléfono esté en la misma red. En el emulador `localhost` no sirve: se usa `10.0.2.2` |
 | La aplicación sigue usando una dirección anterior | La dirección guardada tiene prioridad: cambiarla con el engranaje |
+| `flutter` no se reconoce como comando | Revisar `C:\flutter\bin` en la variable Path y abrir una terminal nueva |
+| Android Studio no muestra **Run ▶** de Flutter o pide el SDK de Dart | Instalar el complemento Flutter, indicar `C:\flutter` como SDK y abrir la carpeta de la aplicación, no la raíz |
+| `cmdline-tools component is missing` | Instalar **Android SDK Command-line Tools** (sección 6.2, paso 5) |
+| `Building with plugins requires symlink support` | Activar el **Modo de desarrollador** de Windows (sección 6.2, paso 3) |
+| La compilación falla con `different roots` en Windows | Clonar el repositorio en la misma unidad donde está la caché de Flutter (normalmente `C:`) |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Desinstalar la aplicación que ya está en el dispositivo (por ejemplo, un APK de GitHub Actions) y volver a ejecutar |
+| Errores de certificado al descargar paquetes o Gradle | Un antivirus que analiza HTTPS puede causarlos: pausar ese análisis durante la descarga y volver a activarlo |
 | Docker: la aplicación móvil recibe error 404 | Se levantó sin `--build`. Ejecutar `docker compose up -d --build` |
 | Docker: el puerto 8080 está ocupado | Cambiar `WEB_PORT` y `APP_URL` en el `.env` y repetir `docker compose up -d` |
 | Docker: no se puede ingresar | La contraseña del administrador se crea solo la primera vez: usar `admin:cambiar-clave` (sección 4) |

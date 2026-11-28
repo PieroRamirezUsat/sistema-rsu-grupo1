@@ -7,8 +7,9 @@ Proyecto del curso **Tópicos Avanzados en Desarrollo de Software** (USAT).
 
 ### 👉 [Guía de despliegue de la web y las dos aplicaciones](GUIA_DESPLIEGUE.md)
 
-Incluye la instalación de la web (Docker, XAMPP o GitHub Codespaces), la compilación de las aplicaciones, las
-credenciales de prueba y una prueba completa de los tres proyectos.
+Incluye la instalación de la web (Docker, XAMPP o GitHub Codespaces), la instalación de Flutter, la ejecución de
+las dos aplicaciones desde Android Studio o la terminal, las credenciales de prueba y una prueba completa de los
+tres proyectos.
 
 ## Proyectos
 
